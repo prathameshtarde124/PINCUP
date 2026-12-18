@@ -1,0 +1,19 @@
+{
+  "name": "pincup",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.27.0",
+  "description": "PINCUP — Customer communication, AI support with Answer Receipts, Knowledge Gaps, Revenue Inbox, and Product Intelligence.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"@pincup/backend\" --filter \"@pincup/web\" --filter \"@pincup/widget\" dev",
+    "build": "pnpm --filter \"@pincup/types\" build && pnpm --filter \"@pincup/sdk\" build && pnpm --filter \"@pincup/widget\" build && pnpm --filter \"@pincup/backend\" build && pnpm --filter \"@pincup/web\" build",
+    "test": "pnpm --filter \"@pincup/backend\" test && pnpm --filter \"@pincup/web\" test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
+  }
+}

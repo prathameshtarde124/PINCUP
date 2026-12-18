@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+  --pc-bg: #09090b;
+  --pc-surface: #111114;
+  --pc-border: #27272a;
+  --pc-fg: #f8f6f0;
+  --pc-muted: #a1a1aa;
+  --pc-ember: #ef623e;
+  --pc-sage: #a9c5a0;
+}
+
+.theme-light {
+  --pc-bg: #f8f6f0;
+  --pc-surface: #ffffff;
+  --pc-border: #e4e2dc;
+  --pc-fg: #212321;
+  --pc-muted: #5c5f5c;
+  --pc-ember: #ef623e;
+  --pc-sage: #5a7d52;
+}
+
+body {
+  background-color: var(--pc-bg);
+  color: var(--pc-fg);
+  font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

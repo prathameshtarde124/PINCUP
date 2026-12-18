@@ -1,0 +1,332 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Workspace {
+  id                       String   @id @default(cuid())
+  name                     String
+  slug                     String   @unique
+  plan                     String   @default("community")
+  aiMode                   String   @default("auto")
+  aiMonthlyCredits         Int      @default(0)
+  aiCreditsUsed            Int      @default(0)
+  byokOpenAiKey            String?
+  aiBaseUrl                String?
+  aiModel                  String?
+  aiMonthlySpendLimitCents Int      @default(0)
+  aiSpendCents             Int      @default(0)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  users            User[]
+  websites         Website[]
+  visitors         Visitor[]
+  conversations    Conversation[]
+  messages         Message[]
+  widgetConfig     WidgetConfig?
+  knowledgeSources KnowledgeSource[]
+  knowledgeGaps    KnowledgeGap[]
+  leads            Lead[]
+  insights         ProductInsight[]
+  automations      AutomationRule[]
+  auditLogs        AuditLog[]
+  resolutionEvents ResolutionEvent[]
+  feedbackItems    FeedbackItem[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("owner")
+  workspaceId  String
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Website {
+  id               String    @id @default(cuid())
+  workspaceId      String
+  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name             String
+  domain           String
+  verifiedAt       DateTime?
+  widgetLastPingAt DateTime?
+  createdAt        DateTime  @default(now())
+
+  conversations Conversation[]
+
+  @@unique([workspaceId, domain])
+}
+
+model Visitor {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  externalId     String?
+  sourcePlatform String    @default("pincup")
+  name           String?
+  email          String?
+  company        String?
+  currentUrl     String?
+  os             String?
+  browser        String?
+  country        String?
+  isOnline       Boolean   @default(false)
+  lastSeenAt     DateTime  @default(now())
+  createdAt      DateTime  @default(now())
+
+  conversations Conversation[]
+  leads         Lead[]
+
+  @@index([workspaceId, externalId])
+}
+
+model WidgetConfig {
+  id                  String    @id @default(cuid())
+  workspaceId         String    @unique
+  workspace           Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  title               String    @default("Pincup Support")
+  subtitle            String    @default("Ask us anything — usually replies in seconds")
+  welcomeMessage      String    @default("Hi! How can we help you today?")
+  awayMessage         String    @default("We're currently away. Leave your email and we'll follow up.")
+  primaryColor        String    @default("#EF623E")
+  position            String    @default("bottom-right")
+  launcherLabel       String?
+  requireEmailUpfront Boolean   @default(false)
+  showBranding        Boolean   @default(true)
+  businessHoursEnabled Boolean  @default(false)
+  businessHoursText   String    @default("Mon–Fri, 9:00 AM – 6:00 PM")
+  locale              String    @default("en")
+  aiEnabled           Boolean   @default(true)
+  leadCaptureEnabled  Boolean   @default(true)
+  helpSearchEnabled   Boolean   @default(true)
+  updatedAt           DateTime  @updatedAt
+}
+
+model Conversation {
+  id                 String    @id @default(cuid())
+  workspaceId        String
+  workspace          Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  websiteId          String?
+  website            Website?  @relation(fields: [websiteId], references: [id], onDelete: SetNull)
+  visitorId          String
+  visitor            Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  externalId         String?
+  sourcePlatform     String    @default("pincup")
+  assigneeId         String?
+  status             String    @default("open")
+  priority           String    @default("normal")
+  resolutionCategory String    @default("unknown")
+  subject            String?
+  tagsJson           String    @default("[]")
+  aiPaused           Boolean   @default(false)
+  needsHuman         Boolean   @default(false)
+  aiConfidence       Float?
+  unreadCount        Int       @default(0)
+  firstResponseAt    DateTime?
+  resolvedAt         DateTime?
+  lastMessageAt      DateTime  @default(now())
+  lastMessagePreview String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  messages         Message[]
+  answerReceipts   AnswerReceipt[]
+  leads            Lead[]
+  resolutionEvents ResolutionEvent[]
+
+  @@index([workspaceId, status])
+  @@index([workspaceId, lastMessageAt])
+  @@index([workspaceId, externalId])
+}
+
+model Message {
+  id              String       @id @default(cuid())
+  conversationId  String
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  workspaceId     String
+  workspace       Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  clientMessageId String?
+  senderType      String
+  senderId        String?
+  senderName      String?
+  body            String
+  isInternalNote  Boolean      @default(false)
+  attachmentUrl   String?
+  seenAt          DateTime?
+  createdAt       DateTime     @default(now())
+
+  answerReceipt AnswerReceipt?
+
+  @@unique([conversationId, clientMessageId])
+  @@index([conversationId, createdAt])
+}
+
+model AnswerReceipt {
+  id               String       @id @default(cuid())
+  messageId        String       @unique
+  message          Message      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  conversationId   String
+  conversation     Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  workspaceId      String
+  model            String
+  confidence       Float
+  estimatedCostUsd Float        @default(0)
+  promptTokens     Int          @default(0)
+  completionTokens Int          @default(0)
+  sourcesJson      String       @default("[]")
+  humanCorrection  String?
+  resolutionStatus String       @default("pending")
+  createdAt        DateTime     @default(now())
+}
+
+model KnowledgeSource {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  type        String    @default("text")
+  title       String
+  sourceUrl   String?
+  content     String
+  status      String    @default("indexed")
+  chunkCount  Int       @default(1)
+  approved    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([workspaceId, approved])
+}
+
+model KnowledgeGap {
+  id                  String    @id @default(cuid())
+  workspaceId         String
+  workspace           Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  questionCluster     String
+  occurrenceCount     Int       @default(1)
+  sampleQuestionsJson String    @default("[]")
+  conversationIdsJson String    @default("[]")
+  suggestedTitle      String
+  suggestedAnswer     String
+  status              String    @default("open")
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([workspaceId, status])
+}
+
+model Lead {
+  id             String        @id @default(cuid())
+  workspaceId    String
+  workspace      Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  conversationId String?
+  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  visitorId      String?
+  visitor        Visitor?      @relation(fields: [visitorId], references: [id], onDelete: SetNull)
+  name           String?
+  email          String
+  company        String?
+  intentScore    Int           @default(50)
+  intentLabel    String        @default("medium")
+  requirements   String?
+  status         String        @default("new")
+  ownerId        String?
+  followUpAt     DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([workspaceId, status])
+}
+
+model ProductInsight {
+  id                  String    @id @default(cuid())
+  workspaceId         String
+  workspace           Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  category            String
+  title               String
+  summary             String
+  mentionCount        Int       @default(1)
+  conversationIdsJson String    @default("[]")
+  sentiment           String    @default("neutral")
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([workspaceId, category])
+}
+
+model AutomationRule {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name           String
+  triggerEvent   String
+  conditionField String
+  conditionValue String
+  actionType     String
+  actionValue    String
+  enabled        Boolean   @default(true)
+  executionCount Int       @default(0)
+  lastExecutedAt DateTime?
+  createdAt      DateTime  @default(now())
+}
+
+model AuditLog {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  actorId     String?
+  action      String
+  targetType  String
+  targetId    String?
+  metadata    String    @default("{}")
+  prevHash    String    @default("GENESIS")
+  entryHash   String    @default("")
+  createdAt   DateTime  @default(now())
+
+  @@index([workspaceId, createdAt])
+}
+
+model ResolutionEvent {
+  id               String       @id @default(cuid())
+  workspaceId      String
+  workspace        Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  conversationId   String
+  conversation     Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  messageId        String?
+  category         String
+  reason           String
+  actorType        String
+  actorId          String?
+  aiModel          String?
+  estimatedCostUsd Float        @default(0)
+  prevHash         String       @default("GENESIS")
+  entryHash        String
+  createdAt        DateTime     @default(now())
+
+  @@index([workspaceId, createdAt])
+  @@index([conversationId, createdAt])
+}
+
+model FeedbackItem {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  status      String    @default("received")
+  explanation String?
+  category    String    @default("feature")
+  upvotes     Int       @default(1)
+  isPublic    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([workspaceId, isPublic, status])
+}
