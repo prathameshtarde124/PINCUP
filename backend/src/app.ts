@@ -25,13 +25,16 @@ export async function buildApp() {
   const app = Fastify({ disableRequestLogging: true, logger: env.nodeEnv !== 'test' });
 
   await app.register(cors, {
-    origin: (origin, cb) => {
-      if (!origin || env.nodeEnv !== 'production' || env.corsOrigins.includes(origin)) {
-        return cb(null, true);
-      }
-      return cb(null, false);
-    },
-    credentials: true
+    delegator: (req, callback) => {
+      const [path = ''] = req.url.split('?', 1);
+      const isWidgetRequest = path.startsWith('/api/v1/public/') || path === '/pincup.js';
+      const origin = req.headers.origin;
+      callback(null, {
+        origin: isWidgetRequest ? '*' : Boolean(origin && (
+          env.nodeEnv !== 'production' || env.corsOrigins.includes(origin)
+        ))
+      });
+    }
   });
 
   await app.register(rateLimit, {

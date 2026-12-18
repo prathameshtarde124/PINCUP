@@ -8,11 +8,11 @@ import { Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { href: '/product', label: 'Product' },
-  { href: '/ai-agent', label: 'AI Agent' },
+  { href: '/editions', label: 'Local vs Cloud' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/docs', label: 'Docs' },
-  { href: '/demo', label: 'Live Demo' },
-  { href: '/migration', label: 'Migration' }
+  { href: '/demo', label: 'Demo' },
+  { href: '/changelog', label: 'Changelog' }
 ];
 
 export function MarketingShell({ children }: { children: React.ReactNode }) {

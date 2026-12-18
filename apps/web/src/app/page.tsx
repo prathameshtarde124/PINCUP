@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { MarketingShell } from '@/components/MarketingShell';
 import { InteractiveWidgetDemo } from '@/components/InteractiveWidgetDemo';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { ArrowRight, Check, FileCheck2, Lightbulb, MessageSquare, TrendingUp } from 'lucide-react';
 
 export default function HomePage() {
@@ -12,9 +11,6 @@ export default function HomePage() {
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-16 pb-14">
         <div className="max-w-3xl">
-          <Badge variant="ember" className="mb-4">
-            Private beta
-          </Badge>
           <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-[#F8F6F0] leading-[1.08]">
             See what AI answered. Know what got solved.
           </h1>
@@ -22,15 +18,15 @@ export default function HomePage() {
             Reply to visitors from one inbox. Trace AI answers to your documentation and see which issues customers confirm are solved.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/register">
+            <Link href="/cloud">
               <Button size="lg">
-                Join with an invite
+                Get started with Cloud
                 <ArrowRight size={16} />
               </Button>
             </Link>
-            <Link href="/dashboard">
+            <Link href="/self-hosting">
               <Button variant="outline" size="lg">
-                Open inbox
+                Explore PINCUP Local
               </Button>
             </Link>
           </div>

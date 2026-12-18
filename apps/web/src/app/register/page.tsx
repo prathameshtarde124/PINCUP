@@ -14,6 +14,7 @@ export default function RegisterPage() {
   const [workspaceName, setWorkspaceName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -24,7 +25,7 @@ export default function RegisterPage() {
     try {
       const res = await apiFetch<{ token: string }>('/api/v1/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ name, workspaceName, email, password })
+        body: JSON.stringify({ name, workspaceName, email, password, inviteCode })
       });
       setStoredToken(res.token);
       router.push('/dashboard');
@@ -41,7 +42,7 @@ export default function RegisterPage() {
         <div className="rounded-2xl border border-[#27272A] bg-[#111114] p-6">
           <h1 className="text-xl font-semibold">Create your Pincup workspace</h1>
           <p className="mt-1 text-xs text-[#A1A1AA]">
-            Private beta · Use your invited email address.
+            Use the setup code from your Local installation or your Cloud beta invitation.
           </p>
 
           {error && (
@@ -67,6 +68,11 @@ export default function RegisterPage() {
               <label className="block text-xs text-[#A1A1AA] mb-1">Password (min 8 chars)</label>
               <Input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
+            <label className="block text-xs text-[#A1A1AA]">
+              Setup or invite code
+              <Input className="mt-1" type="password" value={inviteCode}
+                onChange={(e) => setInviteCode(e.target.value)} autoComplete="off" />
+            </label>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Creating workspace...' : 'Create workspace'}
             </Button>

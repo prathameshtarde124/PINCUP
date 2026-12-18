@@ -21,6 +21,13 @@ pincup/
 
 ## Quick Local Setup
 
+For PINCUP Local on Windows, start Docker Desktop in Linux container mode and
+run `./start-local.ps1` from the extracted source folder. It builds PINCUP,
+starts PostgreSQL and applies the database migration. Open
+`http://localhost:3000/register` and enter the setup code stored as
+`PINCUP_INVITE_CODE` in `.env.local`. Keep that file private and retain it
+across updates. The steps below are for development without Docker.
+
 ```bash
 pnpm install
 copy .env.example backend\.env

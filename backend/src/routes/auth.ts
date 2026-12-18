@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
@@ -10,7 +11,8 @@ const registerSchema = z.object({
   name: z.string().min(1).max(100),
   email: z.string().email(),
   password: z.string().min(8).max(128),
-  workspaceName: z.string().min(1).max(100).optional()
+  workspaceName: z.string().min(1).max(100).optional(),
+  inviteCode: z.string().max(256).optional()
 });
 
 const loginSchema = z.object({
@@ -26,8 +28,14 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     }
     const { name, email, password, workspaceName } = parsed.data;
     const invites = (process.env.BETA_EMAILS ?? '').toLowerCase().split(',').map(x=>x.trim());
-    if (process.env.NODE_ENV === 'production' && !invites.includes(email.toLowerCase())) {
-      return reply.code(403).send({ error: 'Private beta access requires an invited email.' });
+    if (process.env.NODE_ENV === 'production') {
+      const expectedCode = process.env.PINCUP_INVITE_CODE;
+      const hash = (code: string) => createHash('sha256').update(code).digest();
+      const validCode = expectedCode && timingSafeEqual(hash(expectedCode), hash(parsed.data.inviteCode ?? ''));
+      const localEdition = process.env.PINCUP_EDITION === 'local';
+      if (!validCode || (!localEdition && !invites.includes(email.toLowerCase()))) {
+        return reply.code(403).send({ error: 'Use a valid setup or invite code and an approved email address.' });
+      }
     }
     const existing = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
     if (existing) {
