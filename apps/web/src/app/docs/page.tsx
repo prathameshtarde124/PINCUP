@@ -4,6 +4,7 @@ import { MarketingShell } from '@/components/MarketingShell';
 import { Badge } from '@/components/ui/badge';
 
 export default function DocsPage() {
+  const widgetUrl = WIDGET_URL ?? 'https://YOUR_API_HOST/pincup.js';
   return (
     <MarketingShell>
       <div className="mx-auto max-w-4xl px-4 sm:px-6 py-16 space-y-10">
@@ -19,7 +20,7 @@ export default function DocsPage() {
           <h2 className="text-base font-semibold">1. HTML / WordPress / Shopify</h2>
           <pre className="rounded-lg bg-[#09090B] border border-[#27272A] p-4 text-xs font-mono text-[#F8F6F0] overflow-x-auto">
 {`<script
-  src="${WIDGET_URL}"
+  src="${widgetUrl}"
   data-account-id="YOUR_WORKSPACE_ID"
   async
 ></script>`}
@@ -36,7 +37,7 @@ export default function Layout({ children }) {
     <>
       {children}
       <Script
-        src="${WIDGET_URL}"
+        src="${widgetUrl}"
         data-account-id="YOUR_WORKSPACE_ID"
         strategy="afterInteractive"
       />

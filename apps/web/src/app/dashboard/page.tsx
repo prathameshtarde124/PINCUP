@@ -20,7 +20,7 @@ import type {
   WidgetConfig,
   Workspace
 } from '@pincup/types';
-import { apiFetch, clearStoredToken, getStoredToken, WS_URL } from '@/lib/api';
+import { API_URL, apiFetch, clearStoredToken, getStoredToken, WORKSPACE_UNAVAILABLE, WS_URL } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -108,6 +108,7 @@ export default function DashboardPage() {
 
   const [loadFailed,setLoadFailed] = useState(false);
   const loadAll = useCallback(async () => {
+    if (!API_URL) return;
     setLoadFailed(false);
     const token = getStoredToken();
     if (!token) {
@@ -181,7 +182,7 @@ export default function DashboardPage() {
   // Real-time WebSocket updates
   useEffect(() => {
     const token = getStoredToken();
-    if (!token || !workspace?.id) return;
+    if (!token || !workspace?.id || !WS_URL) return;
     const ws = new WebSocket(`${WS_URL}/ws?token=${encodeURIComponent(token)}&role=agent`);
     ws.onmessage = () => {
       apiFetch<{ conversations: Conversation[] }>('/api/v1/conversations')
@@ -229,6 +230,7 @@ export default function DashboardPage() {
     return true;
   });
 
+  if (!API_URL) return <p role="status" className="p-10">{WORKSPACE_UNAVAILABLE}</p>;
   if (loadFailed) return <div className="p-10">Unable to load your workspace. <button className="underline" onClick={loadAll}>Try again</button></div>;
   if (!workspace || !user) {
     return (

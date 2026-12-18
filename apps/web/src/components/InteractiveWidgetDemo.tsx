@@ -16,9 +16,10 @@ export function InteractiveWidgetDemo() {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [latestReceipt, setLatestReceipt] = useState<AnswerReceipt | null>(null);
-  const [offlineFallback, setOfflineFallback] = useState(false);
+  const [offlineFallback, setOfflineFallback] = useState(!API_URL);
 
   useEffect(() => {
+    if (!API_URL) return;
     fetch(`${API_URL}/api/v1/public/sessions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -37,13 +38,10 @@ export function InteractiveWidgetDemo() {
 
   async function sendQuestion(text: string) {
     const q = text.trim();
-    if (!q || sending) return;
+    if (!q || sending || !API_URL || !visitorToken || offlineFallback) return;
     setInput('');
     setSending(true);
     try {
-      if (!visitorToken || offlineFallback) {
-        throw new Error('Backend offline');
-      }
       const res = await fetch(`${API_URL}/api/v1/public/messages`, {
         method: 'POST',
         headers: {
@@ -127,7 +125,7 @@ export function InteractiveWidgetDemo() {
             placeholder="Ask a question..."
             className="flex-1 rounded-lg border border-[#27272A] bg-[#111114] px-3 py-2 text-sm text-[#F8F6F0] placeholder:text-[#71717A] focus:border-[#EF623E] focus:outline-none"
           />
-          <Button type="submit" size="sm" disabled={sending || !input.trim()}>
+          <Button type="submit" size="sm" disabled={sending || !input.trim() || !visitorToken || offlineFallback}>
             <Send size={14} />
             Send
           </Button>

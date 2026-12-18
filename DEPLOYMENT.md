@@ -28,7 +28,7 @@ pnpm dev
    pnpm --filter @pincup/backend start
    ```
 
-4. Configure the web deployment with `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WS_URL` pointing to the backend over HTTPS and WSS. Set the Vercel root directory to `apps/web` and enable access to source outside that directory so the workspace packages can build.
+4. Set the Vercel root directory to `apps/web` and enable access to source outside that directory so the workspace packages can build. Set `NEXT_PUBLIC_API_URL` to the HTTPS backend URL before enabling workspaces. WebSockets default to the same host over WSS. If they use a separate host, set `NEXT_PUBLIC_WS_URL` to its WSS URL. Redeploy after changing these build-time settings. While the backend is being provisioned, Vercel can serve the public site with workspace access and the live demo disabled.
 
 ## 3. Backup & Restore Verification
 - Export full workspace state anytime via `GET /api/v1/move/export?format=json` (`pincup.portability.v1`).

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { MarketingShell } from '@/components/MarketingShell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { apiFetch, setStoredToken } from '@/lib/api';
+import { API_URL, apiFetch, setStoredToken, WORKSPACE_UNAVAILABLE } from '@/lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -48,7 +48,7 @@ export default function LoginPage() {
             </div>
           )}
 
-          <form onSubmit={submit} className="mt-5 space-y-4">
+          {API_URL ? <form onSubmit={submit} className="mt-5 space-y-4">
             <div>
               <label className="block text-xs text-[#A1A1AA] mb-1">Work email</label>
               <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -60,7 +60,7 @@ export default function LoginPage() {
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Signing in...' : 'Sign in'}
             </Button>
-          </form>
+          </form> : <p role="status" className="mt-5 text-sm text-[#A1A1AA]">{WORKSPACE_UNAVAILABLE}</p>}
 
 
 

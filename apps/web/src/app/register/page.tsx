@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { MarketingShell } from '@/components/MarketingShell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { apiFetch, setStoredToken } from '@/lib/api';
+import { API_URL, apiFetch, setStoredToken, WORKSPACE_UNAVAILABLE } from '@/lib/api';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -50,7 +50,7 @@ export default function RegisterPage() {
             </div>
           )}
 
-          <form onSubmit={submit} className="mt-5 space-y-4">
+          {API_URL ? <form onSubmit={submit} className="mt-5 space-y-4">
             <div>
               <label className="block text-xs text-[#A1A1AA] mb-1">Your name</label>
               <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Alex Rivera" />
@@ -70,7 +70,7 @@ export default function RegisterPage() {
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Creating workspace...' : 'Create workspace'}
             </Button>
-          </form>
+          </form> : <p role="status" className="mt-5 text-sm text-[#A1A1AA]">{WORKSPACE_UNAVAILABLE}</p>}
 
           <p className="mt-4 text-center text-xs text-[#A1A1AA]">
             Already have an account?{' '}
